@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CastDeck</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .hymn-nav { display: flex; gap: 4px; align-items: center; }
+    .search-suggestion-item:hover,
+    .search-suggestion-item.active {
+      background: #10b981;
+      color: #06120e;
+      font-weight: 600;
+    }
+    #live-font-size {
+      background: #181c23;
+      color: #f3f4f6;
+      border: 1px solid #303642;
+      border-radius: 4px;
+    }
+    .bible-nav {
+  display: grid;
+  grid-template-columns: 1.6fr 0.85fr 0.85fr;
+  gap: 4px;
+}
+.combo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.combo-wrap input {
+  width: 100%;
+  padding-right: 18px !important;
+  margin-bottom: 0 !important;
+}
+.combo-arrow {
+  position: absolute;
+  right: 4px;
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 9px;
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1;
+}
+.combo-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  background: #14171c;
+  border: 1px solid #2b313c;
+  border-radius: 6px;
+  z-index: 200;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  margin-top: 2px;
+}
+.combo-item {
+  padding: 5px 8px;
+  font-size: 12px;
+  color: #e5e7eb;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.combo-item:hover,
+.combo-item.active {
+  background: #10b981;
+  color: #06120e;
+  font-weight: 600;
+}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.png" alt="CastDeck" class="brand-logo" />
+      <div>
+        <div class="brand-name">CastDeck</div>
+        <div class="brand-sub">Live Projection &amp; Broadcast</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-open-file" class="btn">Open Local File</button>
+      <input type="file" id="file-input" multiple hidden />
+      <button id="btn-toggle-projector" class="btn btn-emerald">Projector: Off</button>
+      <button class="btn btn-gold">Free Plan &bull; Upgrade</button>
+    </div>
+  </header>
+
+  <main class="workspace resizable-workspace" id="workspace">
+    <!-- LEFT COLUMN: 3 Resizable Rows -->
+    <section class="pane resizable-col" id="col-left" style="flex: 0 0 310px;">
+      <!-- Row 1: Local Files -->
+      <div class="split-panel" id="left-row-1" style="flex: 0 0 115px;">
+        <div class="pane-header">LOCAL FILES &amp; MEDIA</div>
+        <div class="dropzone" id="dropzone">
+          Drop video loops, .pptx, PDF, or audio here
+        </div>
+        <ul class="list" id="local-files-list"></ul>
+      </div>
+
+      <div class="resizer-h" data-prev="left-row-1" data-next="left-row-2" title="Drag to resize"></div>
+
+      <!-- Row 2: Bibles, Hymns & Songs (Compact) -->
+      <div class="split-panel" id="left-row-2" style="flex: 1 1 52%;">
+        <div class="pane-header row">
+          <span>BIBLES &amp; HYMNS</span>
+          <div style="display:flex; gap:4px;">
+            <button id="btn-import-bible" class="mini-btn">+ Bible</button>
+            <button id="btn-import-hymn" class="mini-btn">+ Hymn</button>
+          </div>
+        </div>
+        <input type="file" id="bible-file-input" accept=".xml,.json" multiple hidden />
+        <input type="file" id="hymn-file-input" accept=".json,.txt,.xml" multiple hidden />
+
+        <div class="compact-controls">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <select id="bible-version-select" class="search compact-input" style="flex:1; margin-bottom:0;">
+              <option value="ALL">All Versions</option>
+            </select>
+            <button id="btn-open-bibles-folder" class="mini-btn" title="Open local Bibles folder">Folder</button>
+            <button id="btn-delete-bible" class="mini-btn" title="Delete selected Bible version" style="color:#ff6b6b;">&times;</button>
+          </div>
+          <div id="bible-nav" class="bible-nav compact-nav">
+  <div class="combo-wrap">
+    <input type="text" id="bible-book-select" class="search compact-input" autocomplete="off" placeholder="Book" title="Book" />
+    <button type="button" class="combo-arrow" data-for="bible-book-select" tabindex="-1">&#9662;</button>
+    <div id="book-suggestions" class="combo-list" hidden></div>
+  </div>
+  <div class="combo-wrap">
+    <input type="text" id="bible-chapter-select" class="search compact-input" autocomplete="off" placeholder="Ch." title="Chapter" />
+    <button type="button" class="combo-arrow" data-for="bible-chapter-select" tabindex="-1">&#9662;</button>
+    <div id="chapter-suggestions" class="combo-list" hidden></div>
+  </div>
+  <div class="combo-wrap">
+    <input type="text" id="bible-verse-select" class="search compact-input" autocomplete="off" placeholder="v." title="Verse" />
+    <button type="button" class="combo-arrow" data-for="bible-verse-select" tabindex="-1">&#9662;</button>
+    <div id="verse-suggestions" class="combo-list" hidden></div>
+  </div>
+</div>
+          <div id="hymn-nav" class="hymn-nav" hidden>
+            <select id="hymnal-select" class="search compact-input" style="flex:1; margin-bottom:0;">
+              <option value="ALL">All Hymnals</option>
+            </select>
+            <button id="btn-new-hymn" class="mini-btn" title="Create a new hymn">+ New</button>
+            <button id="btn-delete-hymnal" class="mini-btn" title="Delete selected hymnal" style="color:#ff6b6b;">&times;</button>
+          </div>
+        </div>
+
+        <div id="import-status" class="import-status" hidden></div>
+        <div class="scripture-search-wrap">
+          <input type="text" id="library-search" class="search compact-input" autocomplete="off" placeholder="Search hymns or songs..." />
+        </div>
+        <div class="tabs compact-tabs">
+          <button class="tab active" data-tab="bibles">Bibles</button>
+          <button class="tab" data-tab="hymns">Hymns</button>
+          <button class="tab" data-tab="songs">Songs</button>
+        </div>
+        <ul class="list scroll-list" id="library-list"></ul>
+      </div>
+
+      <div class="resizer-h" data-prev="left-row-2" data-next="left-row-3" title="Drag to resize"></div>
+
+      <!-- Row 3: Slides (Moved here) -->
+      <div class="split-panel" id="left-row-3" style="flex: 0 0 210px;">
+        <div class="pane-header" id="slides-header">SLIDES (CLICK = PREVIEW &bull; DBL-CLICK = LIVE)</div>
+        <div class="slides-grid scroll-list" id="slides-grid"></div>
+      </div>
+    </section>
+
+    <div class="resizer-v" data-prev="col-left" data-next="col-center" title="Drag to resize"></div>
+
+    <!-- CENTER COLUMN: 2 Resizable Rows -->
+    <section class="pane resizable-col" id="col-center" style="flex: 1 1 38%;">
+      <div class="split-panel" id="center-row-1" style="flex: 0 0 210px;">
+        <div class="pane-header row">
+          <span>PROGRAM &amp; SCHEDULE</span>
+          <button id="btn-add-item" class="mini-btn">+ Add Item</button>
+        </div>
+        <ul class="list scroll-list" id="schedule-list"></ul>
+      </div>
+
+      <div class="resizer-h" data-prev="center-row-1" data-next="center-row-2" title="Drag to resize"></div>
+
+      <div class="split-panel" id="center-row-2" style="flex: 1 1 auto;">
+        <div class="pane-header">PREVIEW MONITOR</div>
+        <div class="monitor preview-monitor" id="preview-monitor">
+          <div class="monitor-sub" id="preview-sub">PSALM 23:1 (KJV)</div>
+          <div class="monitor-text" id="preview-text">The Lord is my shepherd; I shall not want.</div>
+        </div>
+        <div class="transition-bar">
+          <select id="transition-select" class="btn" style="text-align:left; cursor:pointer;" title="Slide Transition">
+            <option value="fade">Fade</option>
+            <option value="cut">Cut</option>
+            <option value="slide">Slide</option>
+            <option value="zoom">Zoom</option>
+          </select>
+          <button id="btn-logo" class="btn">LOGO</button>
+          <button id="btn-clear" class="btn">CLEAR (C)</button>
+          <button id="btn-black" class="btn">BLACK (B)</button>
+          <button id="btn-take-live" class="btn btn-emerald">TAKE LIVE</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="resizer-v" data-prev="col-center" data-next="col-right" title="Drag to resize"></div>
+
+    <!-- RIGHT COLUMN: 3 Resizable Rows -->
+    <section class="pane resizable-col" id="col-right" style="flex: 0 0 340px;">
+      <div class="split-panel" id="right-row-1" style="flex: 1 1 auto;">
+        <div class="pane-header row" style="align-items:center;">
+          <span>LIVE OUTPUT (PROJECTOR 1)</span>
+          <div class="live-font-ctrl" style="display:flex; align-items:center; gap:3px;" title="Live Font Size">
+            <button type="button" id="btn-live-font-down" class="mini-btn" style="padding:2px 6px;">A&minus;</button>
+            <input type="number" id="live-font-size" list="ed-size-list" min="20" max="160" step="2" value="60" class="compact-input" style="width:46px; text-align:center; padding:1px 2px; font-size:11px; margin:0;" />
+            <button type="button" id="btn-live-font-up" class="mini-btn" style="padding:2px 6px;">A+</button>
+          </div>
+        </div>
+        <div class="monitor live-monitor" id="live-monitor">
+          <div class="monitor-sub" id="live-sub">READY</div>
+          <div class="monitor-text" id="live-text">CastDeck Live Output</div>
+        </div>
+      </div>
+
+      <div class="resizer-h" data-prev="right-row-1" data-next="right-row-2" title="Drag to resize"></div>
+
+      <div class="split-panel" id="right-row-2" style="flex: 0 0 115px;">
+        <div class="pane-header">STAGE CONFIDENCE MONITOR</div>
+        <div class="confidence-box scroll-list">
+          <div id="conf-current">&mdash;</div>
+          <div class="conf-next" id="conf-next">Next: &mdash;</div>
+        </div>
+      </div>
+
+      <div class="resizer-h" data-prev="right-row-2" data-next="right-row-3" title="Drag to resize"></div>
+
+      <div class="split-panel" id="right-row-3" style="flex: 0 0 165px;">
+        <div class="pane-header">OBS BROADCAST &amp; SWITCHER</div>
+        <div class="broadcast-controls">
+          <button class="btn btn-danger">&bull; GO LIVE (RTMP)</button>
+          <button class="btn">&bull; RECORD</button>
+        </div>
+        <div class="scenes-grid">
+          <button class="scene active">1. Full Camera</button>
+          <button class="scene">2. Lyrics Over Cam</button>
+          <button class="scene">3. Full Scripture</button>
+          <button class="scene">4. Lower Third</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Visual Slide Editor Modal -->
+  <div id="schedule-modal" class="modal-backdrop" hidden>
+    <div class="editor-card">
+      <div class="pane-header row">
+        <span id="modal-heading">SLIDE EDITOR</span>
+        <button id="btn-close-modal" class="mini-btn">&times;</button>
+      </div>
+
+      <div class="editor-meta">
+        <input type="text" id="sched-title" class="search" placeholder="Title (e.g. WELCOME, Amazing Grace)" />
+        <input type="text" id="sched-sub" class="search" placeholder="Subtitle / Hymnal (e.g. WELCOME, A&M #135)" />
+      </div>
+
+      <!-- Formatting Toolbar -->
+      <div class="editor-toolbar">
+        <select id="ed-font" class="ed-ctrl" title="Font Family">
+          <option value="Segoe UI, system-ui, sans-serif">Segoe UI</option>
+          <option value="Tahoma, sans-serif">Tahoma</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="Arial Black, sans-serif">Arial Black</option>
+          <option value="Verdana, sans-serif">Verdana</option>
+          <option value="Calibri, sans-serif">Calibri</option>
+          <option value="Candara, sans-serif">Candara</option>
+          <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+          <option value="Century Gothic, sans-serif">Century Gothic</option>
+          <option value="Franklin Gothic Medium, sans-serif">Franklin Gothic</option>
+          <option value="Impact, sans-serif">Impact</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="Times New Roman, serif">Times New Roman</option>
+          <option value="Garamond, serif">Garamond</option>
+          <option value="Palatino Linotype, serif">Palatino</option>
+          <option value="Book Antiqua, serif">Book Antiqua</option>
+          <option value="Constantia, serif">Constantia</option>
+          <option value="Consolas, monospace">Consolas</option>
+          <option value="Courier New, monospace">Courier New</option>
+        </select>
+
+        <input type="number" id="ed-size" class="ed-ctrl" list="ed-size-list" min="12" max="200" step="1" value="60" title="Font Size (px)" style="width: 68px;" />
+        <datalist id="ed-size-list">
+          <option value="24"></option>
+          <option value="32"></option>
+          <option value="36"></option>
+          <option value="44"></option>
+          <option value="48"></option>
+          <option value="52"></option>
+          <option value="60"></option>
+          <option value="68"></option>
+          <option value="76"></option>
+          <option value="86"></option>
+          <option value="96"></option>
+          <option value="110"></option>
+          <option value="128"></option>
+        </datalist>
+
+        <input type="color" id="ed-color" class="ed-color" value="#ffffff" title="Text Color" />
+
+        <button type="button" id="ed-bold" class="ed-btn active" title="Bold"><b>B</b></button>
+        <button type="button" id="ed-italic" class="ed-btn" title="Italic"><i>I</i></button>
+        <button type="button" id="ed-underline" class="ed-btn" title="Underline"><u>U</u></button>
+        <button type="button" id="ed-shadow" class="ed-btn active" title="Text Outline / Shadow"><b>S</b></button>
+
+        <button type="button" id="ed-align-left" class="ed-btn" data-align="left" title="Align Left">&#8676;</button>
+        <button type="button" id="ed-align-center" class="ed-btn active" data-align="center" title="Align Center">&#8596;</button>
+        <button type="button" id="ed-align-right" class="ed-btn" data-align="right" title="Align Right">&#8677;</button>
+
+        <select id="ed-bg" class="ed-ctrl" title="Background Theme">
+          <option value="black">Solid Black</option>
+          <option value="royal">Royal Purple / Gold</option>
+          <option value="navy">Deep Navy Blue</option>
+          <option value="emerald">Dark Emerald</option>
+          <option value="sunset">Warm Crimson / Gold</option>
+          <option value="image">Custom Image</option>
+        </select>
+        <button type="button" id="ed-bg-img-btn" class="ed-btn" title="Choose Background Image">BG Image</button>
+        <select id="ed-bg-fit" class="ed-ctrl" title="Image Fit / Resize" style="display:none;">
+          <option value="contain">Fit (Full Image)</option>
+          <option value="cover">Fill (Crop)</option>
+          <option value="scale">Custom Size</option>
+        </select>
+        <input type="range" id="ed-bg-size" min="20" max="200" value="100" title="Image Size %" style="width:72px; display:none;" />
+        <input type="file" id="ed-bg-img-input" accept="image/*" hidden />
+      </div>
+
+      <!-- Editor Workspace -->
+      <div class="editor-body">
+        <div class="editor-sidebar">
+          <div class="pane-header row" style="margin-bottom:6px;">
+            <span>SLIDES</span>
+            <button type="button" id="ed-add-slide" class="mini-btn">+ Slide</button>
+          </div>
+          <div id="ed-slides-list" class="ed-slides-list"></div>
+        </div>
+
+        <div class="editor-main">
+          <div id="ed-canvas" class="ed-canvas">
+            <div id="ed-canvas-sub" class="ed-canvas-sub">WELCOME</div>
+            <div id="ed-canvas-text" class="ed-canvas-text">Type your slide text below...</div>
+          </div>
+          <div id="sched-text" class="search ed-textarea ed-rich" contenteditable="true" data-placeholder="Edit current slide text here..."></div>
+        </div>
+      </div>
+
+      <div class="editor-footer">
+        <span style="font-size:11px; color:var(--muted);">Changes apply identically to Preview and the TV Projector.</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-cancel-modal" class="btn">Cancel</button>
+          <button type="button" id="btn-save-sched" class="btn btn-emerald">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
