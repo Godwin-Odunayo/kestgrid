@@ -659,3 +659,66 @@ textarea,
   font-size: 15px !important;
   line-height: 1.45 !important;
 }
+/* Fill taller right-column panels cleanly after removing OBS */
+#right-row-1 .live-monitor {
+  flex: 1 1 auto;
+  width: 100%;
+  aspect-ratio: auto;
+  min-height: 180px;
+}
+
+#right-row-2 .confidence-box {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+#conf-current {
+  font-weight: 600;
+  color: var(--text);
+}
+/* Option 1 Layout: Stacked Live + Preview monitors on the right */
+#right-row-1 .live-monitor,
+#right-row-2 .preview-monitor {
+  flex: 1 1 auto;
+  width: 100%;
+  aspect-ratio: auto;
+  min-height: 150px;
+}
+
+/* Give the moved Slides grid full height inside Center Row 2 */
+#center-row-2 .slides-grid {
+  max-height: none;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
+}
+/* Dark matte transition bar on a single line */
+.transition-bar {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.transition-bar select,
+.transition-bar button {
+  white-space: nowrap;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+#transition-select {
+  flex: 0 0 auto;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Full-width search input in the left column */
+.scripture-search-wrap input {
+  width: 100%;
+}

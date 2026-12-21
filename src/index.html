@@ -21,60 +21,60 @@
       border-radius: 4px;
     }
     .bible-nav {
-  display: grid;
-  grid-template-columns: 1.6fr 0.85fr 0.85fr;
-  gap: 4px;
-}
-.combo-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.combo-wrap input {
-  width: 100%;
-  padding-right: 18px !important;
-  margin-bottom: 0 !important;
-}
-.combo-arrow {
-  position: absolute;
-  right: 4px;
-  background: none;
-  border: none;
-  color: #9ca3af;
-  font-size: 9px;
-  cursor: pointer;
-  padding: 2px;
-  line-height: 1;
-}
-.combo-list {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  max-height: 180px;
-  overflow-y: auto;
-  background: #14171c;
-  border: 1px solid #2b313c;
-  border-radius: 6px;
-  z-index: 200;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-  margin-top: 2px;
-}
-.combo-item {
-  padding: 5px 8px;
-  font-size: 12px;
-  color: #e5e7eb;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.combo-item:hover,
-.combo-item.active {
-  background: #10b981;
-  color: #06120e;
-  font-weight: 600;
-}
+      display: grid;
+      grid-template-columns: 1.6fr 0.85fr 0.85fr;
+      gap: 4px;
+    }
+    .combo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .combo-wrap input {
+      width: 100%;
+      padding-right: 18px !important;
+      margin-bottom: 0 !important;
+    }
+    .combo-arrow {
+      position: absolute;
+      right: 4px;
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 9px;
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1;
+    }
+    .combo-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: 180px;
+      overflow-y: auto;
+      background: #14171c;
+      border: 1px solid #2b313c;
+      border-radius: 6px;
+      z-index: 200;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      margin-top: 2px;
+    }
+    .combo-item {
+      padding: 5px 8px;
+      font-size: 12px;
+      color: #e5e7eb;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .combo-item:hover,
+    .combo-item.active {
+      background: #10b981;
+      color: #06120e;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -83,19 +83,18 @@
       <img src="assets/logo.png" alt="CastDeck" class="brand-logo" />
       <div>
         <div class="brand-name">CastDeck</div>
-        <div class="brand-sub">Live Projection &amp; Broadcast</div>
+        <div class="brand-sub">Live Projection</div>
       </div>
     </div>
     <div class="top-actions">
       <button id="btn-open-file" class="btn">Open Local File</button>
       <input type="file" id="file-input" multiple hidden />
       <button id="btn-toggle-projector" class="btn btn-emerald">Projector: Off</button>
-      <button class="btn btn-gold">Free Plan &bull; Upgrade</button>
     </div>
   </header>
 
   <main class="workspace resizable-workspace" id="workspace">
-    <!-- LEFT COLUMN: 3 Resizable Rows -->
+    <!-- LEFT COLUMN: Local Files + Bibles, Hymns & Songs -->
     <section class="pane resizable-col" id="col-left" style="flex: 0 0 310px;">
       <!-- Row 1: Local Files -->
       <div class="split-panel" id="left-row-1" style="flex: 0 0 115px;">
@@ -108,8 +107,8 @@
 
       <div class="resizer-h" data-prev="left-row-1" data-next="left-row-2" title="Drag to resize"></div>
 
-      <!-- Row 2: Bibles, Hymns & Songs (Compact) -->
-      <div class="split-panel" id="left-row-2" style="flex: 1 1 52%;">
+      <!-- Row 2: Bibles, Hymns & Songs (fills remaining height) -->
+      <div class="split-panel" id="left-row-2" style="flex: 1 1 auto;">
         <div class="pane-header row">
           <span>BIBLES &amp; HYMNS</span>
           <div style="display:flex; gap:4px;">
@@ -129,22 +128,22 @@
             <button id="btn-delete-bible" class="mini-btn" title="Delete selected Bible version" style="color:#ff6b6b;">&times;</button>
           </div>
           <div id="bible-nav" class="bible-nav compact-nav">
-  <div class="combo-wrap">
-    <input type="text" id="bible-book-select" class="search compact-input" autocomplete="off" placeholder="Book" title="Book" />
-    <button type="button" class="combo-arrow" data-for="bible-book-select" tabindex="-1">&#9662;</button>
-    <div id="book-suggestions" class="combo-list" hidden></div>
-  </div>
-  <div class="combo-wrap">
-    <input type="text" id="bible-chapter-select" class="search compact-input" autocomplete="off" placeholder="Ch." title="Chapter" />
-    <button type="button" class="combo-arrow" data-for="bible-chapter-select" tabindex="-1">&#9662;</button>
-    <div id="chapter-suggestions" class="combo-list" hidden></div>
-  </div>
-  <div class="combo-wrap">
-    <input type="text" id="bible-verse-select" class="search compact-input" autocomplete="off" placeholder="v." title="Verse" />
-    <button type="button" class="combo-arrow" data-for="bible-verse-select" tabindex="-1">&#9662;</button>
-    <div id="verse-suggestions" class="combo-list" hidden></div>
-  </div>
-</div>
+            <div class="combo-wrap">
+              <input type="text" id="bible-book-select" class="search compact-input" autocomplete="off" placeholder="Book" title="Book" />
+              <button type="button" class="combo-arrow" data-for="bible-book-select" tabindex="-1">&#9662;</button>
+              <div id="book-suggestions" class="combo-list" hidden></div>
+            </div>
+            <div class="combo-wrap">
+              <input type="text" id="bible-chapter-select" class="search compact-input" autocomplete="off" placeholder="Ch." title="Chapter" />
+              <button type="button" class="combo-arrow" data-for="bible-chapter-select" tabindex="-1">&#9662;</button>
+              <div id="chapter-suggestions" class="combo-list" hidden></div>
+            </div>
+            <div class="combo-wrap">
+              <input type="text" id="bible-verse-select" class="search compact-input" autocomplete="off" placeholder="v." title="Verse" />
+              <button type="button" class="combo-arrow" data-for="bible-verse-select" tabindex="-1">&#9662;</button>
+              <div id="verse-suggestions" class="combo-list" hidden></div>
+            </div>
+          </div>
           <div id="hymn-nav" class="hymn-nav" hidden>
             <select id="hymnal-select" class="search compact-input" style="flex:1; margin-bottom:0;">
               <option value="ALL">All Hymnals</option>
@@ -165,21 +164,13 @@
         </div>
         <ul class="list scroll-list" id="library-list"></ul>
       </div>
-
-      <div class="resizer-h" data-prev="left-row-2" data-next="left-row-3" title="Drag to resize"></div>
-
-      <!-- Row 3: Slides (Moved here) -->
-      <div class="split-panel" id="left-row-3" style="flex: 0 0 210px;">
-        <div class="pane-header" id="slides-header">SLIDES (CLICK = PREVIEW &bull; DBL-CLICK = LIVE)</div>
-        <div class="slides-grid scroll-list" id="slides-grid"></div>
-      </div>
     </section>
 
     <div class="resizer-v" data-prev="col-left" data-next="col-center" title="Drag to resize"></div>
 
-    <!-- CENTER COLUMN: 2 Resizable Rows -->
+    <!-- CENTER COLUMN: Program & Schedule + Slides Grid -->
     <section class="pane resizable-col" id="col-center" style="flex: 1 1 38%;">
-      <div class="split-panel" id="center-row-1" style="flex: 0 0 210px;">
+      <div class="split-panel" id="center-row-1" style="flex: 1 1 55%;">
         <div class="pane-header row">
           <span>PROGRAM &amp; SCHEDULE</span>
           <button id="btn-add-item" class="mini-btn">+ Add Item</button>
@@ -189,11 +180,28 @@
 
       <div class="resizer-h" data-prev="center-row-1" data-next="center-row-2" title="Drag to resize"></div>
 
-      <div class="split-panel" id="center-row-2" style="flex: 1 1 auto;">
-        <div class="pane-header">PREVIEW MONITOR</div>
-        <div class="monitor preview-monitor" id="preview-monitor">
-          <div class="monitor-sub" id="preview-sub">PSALM 23:1 (KJV)</div>
-          <div class="monitor-text" id="preview-text">The Lord is my shepherd; I shall not want.</div>
+      <div class="split-panel" id="center-row-2" style="flex: 1 1 45%;">
+        <div class="pane-header" id="slides-header">SLIDES (CLICK = PREVIEW &bull; DBL-CLICK = LIVE)</div>
+        <div class="slides-grid scroll-list" id="slides-grid"></div>
+      </div>
+    </section>
+
+    <div class="resizer-v" data-prev="col-center" data-next="col-right" title="Drag to resize"></div>
+
+    <!-- RIGHT COLUMN: Live Output + Preview Monitor -->
+    <section class="pane resizable-col" id="col-right" style="flex: 0 0 430px;">
+      <div class="split-panel" id="right-row-1" style="flex: 1 1 52%;">
+        <div class="pane-header row" style="align-items:center;">
+          <span>LIVE OUTPUT (PROJECTOR 1)</span>
+          <div class="live-font-ctrl" style="display:flex; align-items:center; gap:4px;" title="Live Font Size">
+            <button type="button" id="btn-live-font-down" class="mini-btn" style="padding:2px 8px;">A&minus;</button>
+            <input type="number" id="live-font-size" list="ed-size-list" min="20" max="160" step="2" value="60" hidden />
+            <button type="button" id="btn-live-font-up" class="mini-btn" style="padding:2px 8px;">A+</button>
+          </div>
+        </div>
+        <div class="monitor live-monitor" id="live-monitor">
+          <div class="monitor-sub" id="live-sub">READY</div>
+          <div class="monitor-text" id="live-text">CastDeck Live Output</div>
         </div>
         <div class="transition-bar">
           <select id="transition-select" class="btn" style="text-align:left; cursor:pointer;" title="Slide Transition">
@@ -208,50 +216,19 @@
           <button id="btn-take-live" class="btn btn-emerald">TAKE LIVE</button>
         </div>
       </div>
-    </section>
-
-    <div class="resizer-v" data-prev="col-center" data-next="col-right" title="Drag to resize"></div>
-
-    <!-- RIGHT COLUMN: 3 Resizable Rows -->
-    <section class="pane resizable-col" id="col-right" style="flex: 0 0 340px;">
-      <div class="split-panel" id="right-row-1" style="flex: 1 1 auto;">
-        <div class="pane-header row" style="align-items:center;">
-          <span>LIVE OUTPUT (PROJECTOR 1)</span>
-          <div class="live-font-ctrl" style="display:flex; align-items:center; gap:3px;" title="Live Font Size">
-            <button type="button" id="btn-live-font-down" class="mini-btn" style="padding:2px 6px;">A&minus;</button>
-            <input type="number" id="live-font-size" list="ed-size-list" min="20" max="160" step="2" value="60" class="compact-input" style="width:46px; text-align:center; padding:1px 2px; font-size:11px; margin:0;" />
-            <button type="button" id="btn-live-font-up" class="mini-btn" style="padding:2px 6px;">A+</button>
-          </div>
-        </div>
-        <div class="monitor live-monitor" id="live-monitor">
-          <div class="monitor-sub" id="live-sub">READY</div>
-          <div class="monitor-text" id="live-text">CastDeck Live Output</div>
-        </div>
-      </div>
 
       <div class="resizer-h" data-prev="right-row-1" data-next="right-row-2" title="Drag to resize"></div>
 
-      <div class="split-panel" id="right-row-2" style="flex: 0 0 115px;">
-        <div class="pane-header">STAGE CONFIDENCE MONITOR</div>
-        <div class="confidence-box scroll-list">
-          <div id="conf-current">&mdash;</div>
-          <div class="conf-next" id="conf-next">Next: &mdash;</div>
+      <div class="split-panel" id="right-row-2" style="flex: 1 1 48%;">
+        <div class="pane-header">PREVIEW MONITOR</div>
+        <div class="monitor preview-monitor" id="preview-monitor">
+          <div class="monitor-sub" id="preview-sub">PSALM 23:1 (KJV)</div>
+          <div class="monitor-text" id="preview-text">The Lord is my shepherd; I shall not want.</div>
         </div>
-      </div>
-
-      <div class="resizer-h" data-prev="right-row-2" data-next="right-row-3" title="Drag to resize"></div>
-
-      <div class="split-panel" id="right-row-3" style="flex: 0 0 165px;">
-        <div class="pane-header">OBS BROADCAST &amp; SWITCHER</div>
-        <div class="broadcast-controls">
-          <button class="btn btn-danger">&bull; GO LIVE (RTMP)</button>
-          <button class="btn">&bull; RECORD</button>
-        </div>
-        <div class="scenes-grid">
-          <button class="scene active">1. Full Camera</button>
-          <button class="scene">2. Lyrics Over Cam</button>
-          <button class="scene">3. Full Scripture</button>
-          <button class="scene">4. Lower Third</button>
+        <!-- Hidden so existing app.js updates don't break -->
+        <div hidden>
+          <div id="conf-current"></div>
+          <div id="conf-next"></div>
         </div>
       </div>
     </section>
