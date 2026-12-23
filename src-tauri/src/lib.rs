@@ -7,7 +7,7 @@ static WATCHER_RUNNING: AtomicBool = AtomicBool::new(false);
 
 fn get_bibles_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let docs = app.path().document_dir().map_err(|e| e.to_string())?;
-    let dir = docs.join("CastDeck").join("Bibles");
+    let dir = docs.join("KestGrid").join("Bibles");
     if !dir.exists() {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     }
@@ -128,7 +128,7 @@ async fn open_projector(app: AppHandle) -> Result<(), String> {
         "projector",
         WebviewUrl::App("projector.html".into()),
     )
-    .title("CastDeck — Live Output")
+    .title("KestGrid — Live Output")
     .decorations(false)
     .shadow(false)
     .resizable(false)
@@ -182,5 +182,5 @@ pub fn run() {
             open_bibles_folder
         ])
         .run(tauri::generate_context!())
-        .expect("error while running CastDeck");
+        .expect("error while running KestGrid");
 }

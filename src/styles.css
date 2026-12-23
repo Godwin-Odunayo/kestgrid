@@ -638,7 +638,7 @@ button:hover { border-color: #464e5f; }
 .monitor-text > p {
   width: 100%;
 }
-/* Make CastDeck feel like a native desktop app (no global Ctrl+A highlight) */
+/* Make KestGrid feel like a native desktop app (no global Ctrl+A highlight) */
 body {
   user-select: none;
   -webkit-user-select: none;

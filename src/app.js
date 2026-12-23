@@ -39,7 +39,7 @@ let edSlides = [""];
 let edSlideIdx = 0;
 let edStyle = { ...DEFAULT_STYLE };
 
-const channel = new BroadcastChannel("castdeck-live");
+const channel = new BroadcastChannel("KestGrid-live");
 
 // --- DOM Elements ---
 const libraryList = document.getElementById("library-list");
@@ -793,7 +793,7 @@ if (window.__TAURI__?.event?.listen) {
 
 // --- SQLite Initialization ---
 async function initDatabase() {
-  db = await Database.load("sqlite:castdeck.db");
+  db = await Database.load("sqlite:KestGrid.db");
 
   await db.execute(`CREATE TABLE IF NOT EXISTS bibles (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE NOT NULL, name TEXT NOT NULL, language TEXT DEFAULT 'English');`);
   await db.execute(`CREATE TABLE IF NOT EXISTS verses (id INTEGER PRIMARY KEY AUTOINCREMENT, bible_code TEXT NOT NULL, book TEXT NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL, text TEXT NOT NULL);`);
@@ -1474,7 +1474,7 @@ if (btnDeleteBible) {
       showImportStatus("Select a specific Bible version to delete.", true);
       return;
     }
-    if (!confirm(`Delete "${code}" and all its verses from CastDeck?`)) return;
+    if (!confirm(`Delete "${code}" and all its verses from KestGrid?`)) return;
     await db.execute("DELETE FROM verses WHERE bible_code = $1", [code]);
     await db.execute("DELETE FROM bibles WHERE code = $1", [code]);
     await populateBibleVersions();
@@ -1637,7 +1637,7 @@ if (btnDeleteHymnal) {
       showImportStatus("Select a specific hymnal to delete.", true);
       return;
     }
-    if (!confirm(`Delete all hymns in "${h}" from CastDeck?`)) return;
+    if (!confirm(`Delete all hymns in "${h}" from KestGrid?`)) return;
     await db.execute("DELETE FROM hymns WHERE hymnal = $1", [h]);
     await populateHymnals();
     hymnalSelect.value = "ALL";

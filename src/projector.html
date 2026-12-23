@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>CastDeck — Live Output</title>
+  <title>KestGrid — Live Output</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -95,7 +95,7 @@
     <img src="assets/logo.png" alt="Logo" />
   </div>
   <div id="watermark">
-    <img src="assets/logo.png" alt="CastDeck" />
+    <img src="assets/logo.png" alt="KestGrid" />
   </div>
 
   <script>
@@ -113,7 +113,7 @@
     const textEl = document.getElementById("text");
     const logoWrap = document.getElementById("logo-wrap");
     const watermark = document.getElementById("watermark");
-    const channel = new BroadcastChannel("castdeck-live");
+    const channel = new BroadcastChannel("KestGrid-live");
     let animTimer = null;
 
     const BG_THEMES = {
