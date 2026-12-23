@@ -1,4 +1,4 @@
-name: 'Release CastDeck'
+name: 'Release KestGrid'
 
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: 'CastDeck v__VERSION__'
+          releaseName: 'KestGrid v__VERSION__'
           releaseBody: 'Download the installer for your operating system below.'
           releaseDraft: true
           prerelease: false
