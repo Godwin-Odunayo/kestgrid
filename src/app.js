@@ -32,6 +32,8 @@ let currentSlideIndex = -1;
 let activeTitle = "";
 let previewStyle = { ...DEFAULT_STYLE };
 let liveStyle = { ...DEFAULT_STYLE };
+let liveSizeOverride = null;
+let bibleAlignOverride = "center";
 
 // Editor state
 let modalState = { type: "schedule", id: null };
@@ -139,6 +141,26 @@ function hasTextSelectionInEditor() {
   return sel && !sel.isCollapsed && schedTextInput.contains(sel.anchorNode);
 }
 
+let savedEditorRange = null;
+
+function saveEditorSelection() {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return;
+  if (schedTextInput.contains(sel.anchorNode) && schedTextInput.contains(sel.focusNode)) {
+    savedEditorRange = !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null;
+  }
+}
+
+function restoreEditorSelection() {
+  if (hasTextSelectionInEditor()) return true;
+  if (!savedEditorRange) return false;
+  schedTextInput.focus();
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(savedEditorRange);
+  return true;
+}
+
 function syncEditorContent() {
   edSlides[edSlideIdx] = schedTextInput.innerHTML;
   renderEditorSlides();
@@ -210,6 +232,13 @@ function setPreview(sub, text, style = null) {
 function sendToLive(overrideTransition = null) {
   const transition = overrideTransition || getTransition();
   liveStyle = { ...previewStyle };
+  if (liveSizeOverride !== null) {
+  liveStyle.size = liveSizeOverride;
+}
+  const isBibleVerse = activeTab === "bibles" && /\d+:\d+/.test(previewSub.textContent);
+if (isBibleVerse) {
+  liveStyle.align = bibleAlignOverride;
+}
   if (liveFontSizeInput) liveFontSizeInput.value = String(liveStyle.size || 60);
   const payload = {
     action: "show",
@@ -232,10 +261,37 @@ function sendToLive(overrideTransition = null) {
     });
   }
 }
+function setBibleAlign(align) {
+  bibleAlignOverride = align;
+  ["left", "center", "right"].forEach((a) => {
+    const btn = document.getElementById(`btn-bible-align-${a}`);
+    if (btn) btn.classList.toggle("active", a === align);
+  });
+  if (/\d+:\d+/.test(liveSub.textContent) && liveText.innerHTML.trim()) {
+    liveStyle.align = align;
+    applyBoxStyle(liveMonitor, liveText, liveStyle, true);
+    channel.postMessage({
+      action: "show",
+      sub: liveSub.textContent,
+      text: liveText.innerHTML,
+      transition: "cut",
+      style: liveStyle,
+      isFreePlan: true,
+    });
+  }
+}
+
+const btnBibleLeft = document.getElementById("btn-bible-align-left");
+const btnBibleCenter = document.getElementById("btn-bible-align-center");
+const btnBibleRight = document.getElementById("btn-bible-align-right");
+if (btnBibleLeft) btnBibleLeft.onclick = () => setBibleAlign("left");
+if (btnBibleCenter) btnBibleCenter.onclick = () => setBibleAlign("center");
+if (btnBibleRight) btnBibleRight.onclick = () => setBibleAlign("right");
 
 function setLiveFontSize(newSize) {
   const sizeVal = Math.max(20, Math.min(160, Math.round(newSize)));
   liveStyle.size = sizeVal;
+  liveSizeOverride = sizeVal;
   if (liveFontSizeInput) liveFontSizeInput.value = String(sizeVal);
 
   // Update the Live monitor preview immediately
@@ -430,6 +486,7 @@ function renderEditorSlides() {
       if (edSlides.length <= 1) return;
       edSlides.splice(idx, 1);
       edSlideIdx = Math.max(0, Math.min(edSlideIdx, edSlides.length - 1));
+      savedEditorRange = null;
       schedTextInput.innerHTML = edSlides[edSlideIdx];
       renderEditorSlides();
       renderEditorCanvas();
@@ -439,6 +496,7 @@ function renderEditorSlides() {
     item.appendChild(del);
     item.onclick = () => {
       edSlideIdx = idx;
+      savedEditorRange = null;
       schedTextInput.innerHTML = edSlides[idx];
       renderEditorSlides();
       renderEditorCanvas();
@@ -509,6 +567,7 @@ function openModal({ type, id = null, heading, title = "", sub = "", text = "", 
   const parsedSlides = splitIntoSlides(text);
   edSlides = parsedSlides.length ? parsedSlides : [""];
   edSlideIdx = 0;
+  savedEditorRange = null;
   edStyle = style ? { ...DEFAULT_STYLE, ...style } : { ...DEFAULT_STYLE };
   schedTextInput.innerHTML = edSlides[0];
 
@@ -520,13 +579,15 @@ function openModal({ type, id = null, heading, title = "", sub = "", text = "", 
 }
 
 function closeSchedModal() {
+  savedEditorRange = null;
   scheduleModal.hidden = true;
 }
 
 // Toolbar event listeners
 edFont.onchange = () => {
-  if (hasTextSelectionInEditor()) {
+  if (restoreEditorSelection()) {
     document.execCommand("fontName", false, edFont.value);
+    saveEditorSelection();
     syncEditorContent();
   } else {
     edStyle.font = edFont.value;
@@ -539,7 +600,7 @@ function applyEditorFontSize() {
   if (Number.isNaN(raw)) return;
   const sizeVal = Math.max(12, Math.min(200, raw));
 
-  if (hasTextSelectionInEditor()) {
+  if (restoreEditorSelection()) {
     const sel = window.getSelection();
     const range = sel.getRangeAt(0);
     const span = document.createElement("span");
@@ -556,6 +617,7 @@ function applyEditorFontSize() {
     const newRange = document.createRange();
     newRange.selectNodeContents(span);
     sel.addRange(newRange);
+    savedEditorRange = newRange.cloneRange();
     syncEditorContent();
   } else {
     edStyle.size = sizeVal;
@@ -565,7 +627,7 @@ function applyEditorFontSize() {
 
 edSize.onchange = applyEditorFontSize;
 edSize.oninput = () => {
-  if (!hasTextSelectionInEditor()) {
+  if (!hasTextSelectionInEditor() && !savedEditorRange) {
     const raw = parseInt(edSize.value, 10);
     if (!Number.isNaN(raw) && raw >= 12 && raw <= 200) {
       edStyle.size = raw;
@@ -575,9 +637,10 @@ edSize.oninput = () => {
 };
 
 edColor.oninput = () => {
-  if (hasTextSelectionInEditor()) {
+  if (restoreEditorSelection()) {
     document.execCommand("styleWithCSS", false, true);
     document.execCommand("foreColor", false, edColor.value);
+    saveEditorSelection();
     syncEditorContent();
   } else {
     edStyle.color = edColor.value;
@@ -586,8 +649,32 @@ edColor.oninput = () => {
 };
 
 edBold.onclick = () => {
-  if (hasTextSelectionInEditor()) {
+  if (restoreEditorSelection()) {
+    const isBold = document.queryCommandState("bold");
+    document.execCommand("styleWithCSS", false, true);
     document.execCommand("bold");
+
+    // If unbolding on a bold-default slide, explicitly force normal weight so Preview & TV update
+    if (isBold && edStyle.bold !== false) {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        const range = sel.getRangeAt(0);
+        const span = document.createElement("span");
+        span.style.fontWeight = "400";
+        try {
+          range.surroundContents(span);
+        } catch {
+          span.appendChild(range.extractContents());
+          range.insertNode(span);
+        }
+        sel.removeAllRanges();
+        const newRange = document.createRange();
+        newRange.selectNodeContents(span);
+        sel.addRange(newRange);
+      }
+    }
+
+    saveEditorSelection();
     syncEditorContent();
   } else {
     edStyle.bold = !edStyle.bold;
@@ -598,8 +685,9 @@ edBold.onclick = () => {
 };
 
 edItalic.onclick = () => {
-  if (hasTextSelectionInEditor()) {
+  if (restoreEditorSelection()) {
     document.execCommand("italic");
+    saveEditorSelection();
     syncEditorContent();
   } else {
     edStyle.italic = !edStyle.italic;
@@ -610,8 +698,9 @@ edItalic.onclick = () => {
 };
 
 edUnderline.onclick = () => {
-  if (hasTextSelectionInEditor()) {
+  if (restoreEditorSelection()) {
     document.execCommand("underline");
+    saveEditorSelection();
     syncEditorContent();
   } else {
     edStyle.underline = !edStyle.underline;
@@ -649,7 +738,10 @@ if (edBgSize) {
 }
 
 document.addEventListener("selectionchange", () => {
-  if (!scheduleModal.hidden) syncToolbarToSelection();
+  if (!scheduleModal.hidden) {
+    saveEditorSelection();
+    syncToolbarToSelection();
+  }
 });
 
 document.querySelectorAll("[data-align]").forEach((btn) => {
@@ -686,6 +778,7 @@ edBgImgInput.onchange = (e) => {
 edAddSlide.onclick = () => {
   edSlides.push("");
   edSlideIdx = edSlides.length - 1;
+  savedEditorRange = null;
   schedTextInput.innerHTML = "";
   renderEditorSlides();
   renderEditorCanvas();

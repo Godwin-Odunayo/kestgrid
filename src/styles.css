@@ -722,3 +722,58 @@ textarea,
 .scripture-search-wrap input {
   width: 100%;
 }
+/* Fixed preview box — centered when it fits, pinned to top when too tall */
+#ed-canvas {
+  overflow: hidden !important;
+  flex-shrink: 0;
+  justify-content: flex-start !important;
+}
+
+#ed-canvas-text {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+/* Editable text box — scrollable for long text */
+#sched-text {
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  max-height: 160px;
+}
+
+/* Keep the editable box readable without breaking B / I / U / Align toggle state */
+#sched-text,
+#sched-text * {
+  color: #e5e7eb !important;
+  font-size: 14px !important;
+  font-family: "Segoe UI", system-ui, sans-serif !important;
+  background: transparent !important;
+}
+/* Keep the slide delete (×) button always visible on long unbroken words */
+.ed-slide-item > div {
+  min-width: 0;
+}
+
+.ed-slide-preview {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.ed-slide-item .sched-del {
+  flex-shrink: 0;
+}
+/* Keep Live Output & Preview text strictly inside their boxes */
+.monitor,
+#right-row-1 .live-monitor,
+#right-row-2 .preview-monitor {
+  overflow: hidden !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Keep the A-, A+, and alignment buttons permanently on top and clickable */
+#right-row-1 .pane-header {
+  position: relative;
+  z-index: 10;
+  background: var(--panel);
+}

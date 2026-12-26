@@ -19,11 +19,11 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 6vh 7vw;
+      padding: 2vh 2.5vw;
       transition: background 0.35s ease;
     }
     #stage {
-      max-width: 1480px;
+      max-width: none;
       width: 100%;
       opacity: 1;
       transform: translateX(0) scale(1);
@@ -124,6 +124,36 @@
       sunset: "radial-gradient(circle at 70% 25%, #b91c1c 0%, #450a0a 55%, #09090b 100%)",
     };
 
+    function scaleInlineFontSizes(container, ratio) {
+      container.querySelectorAll("[data-fs]").forEach((el) => {
+        const basePx = parseFloat(el.dataset.fs);
+        if (!Number.isNaN(basePx)) {
+          el.style.fontSize = `${Math.max(12, Math.round(basePx * ratio))}px`;
+        }
+      });
+    }
+
+    function fitTextToScreen(maxPx) {
+      if (!textEl.textContent.trim()) return;
+      const baseSize = Math.max(16, Math.min(200, maxPx || 76));
+      const maxWidth = stage.clientWidth || window.innerWidth * 0.95;
+      const subSpace = subEl.textContent.trim() ? subEl.offsetHeight + 18 : 0;
+      const maxHeight = Math.max(120, window.innerHeight * 0.95 - subSpace);
+
+      let size = baseSize;
+      textEl.style.fontSize = `${size}px`;
+      scaleInlineFontSizes(textEl, 1);
+
+      while (
+        size > 16 &&
+        (textEl.scrollHeight > maxHeight || textEl.scrollWidth > maxWidth)
+      ) {
+        size -= 2;
+        textEl.style.fontSize = `${size}px`;
+        scaleInlineFontSizes(textEl, size / baseSize);
+      }
+    }
+
     function cancelPending() {
       if (animTimer) {
         clearTimeout(animTimer);
@@ -182,6 +212,7 @@
       applyStyle(style);
       subEl.textContent = sub;
       renderRichText(textEl, text);
+      if (visible) fitTextToScreen(style?.size || 76);
       stage.style.opacity = visible ? "1" : "0";
       stage.style.transform = "translateX(0) scale(1)";
       setWatermark(isFreePlan && visible);
@@ -264,6 +295,7 @@
         applyStyle(style);
         subEl.textContent = sub;
         renderRichText(textEl, text);
+        if (hasContent) fitTextToScreen(style?.size || 76);
         if (transition === "slide") {
           stage.classList.add("instant");
           stage.style.transform = "translateX(40px)";
